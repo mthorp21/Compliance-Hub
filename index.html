@@ -9,7 +9,7 @@
    IDEA a phone home screen: each training is an app
    PICTURE the icon grid itself, large and tappable
    COLOUR warm paper ground, deep teal lead, one tone per module
-   TYPE Inter / system sans; LAYOUT one phone column, centered on desktop */
+   TYPE Inter / system sans; LAYOUT app grid on the page, widens on tablet and desktop */
 :root{color-scheme:light dark;
   --bg:light-dark(#f5f4f0,#12161b);--card:light-dark(#fff,#1b2128);--ink:light-dark(#1c222b,#eef0f2);
   --muted:light-dark(#5f6876,#9aa4b1);--line:light-dark(#e3e1db,#2a323b);
@@ -28,12 +28,11 @@ a{color:inherit;text-decoration:none}
 <body>
 
 <style>
-.phone{position:relative;max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--wall);display:flex;flex-direction:column;
-  padding:calc(10px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
-@media (min-width:600px){body{display:grid;place-items:center;padding:28px 0}
-  .phone{min-height:860px;border-radius:46px;border:10px solid light-dark(#1c222b,#000);box-shadow:0 30px 80px rgba(20,24,30,.25)}}
-.status{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:650;padding:4px 6px 0;font-variant-numeric:tabular-nums}
-.status svg{width:46px;height:12px}
+body{background:var(--wall);background-attachment:fixed;min-height:100vh}
+.phone{position:relative;max-width:480px;min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column;
+  padding:calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.phone{max-width:780px;padding-left:40px;padding-right:40px}}
+@media (min-width:1100px){.phone{max-width:1060px}}
 .hello{position:relative;margin:30px 4px 18px}
 .theme{position:absolute;top:-4px;right:0;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
 .theme:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -50,10 +49,6 @@ a{color:inherit;text-decoration:none}
 </style>
 
 <div class="phone">
-  <div class="status" aria-hidden="true"><span id="clock">9:41</span>
-    <svg viewBox="0 0 46 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="23" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="25" y="2.5" width="14" height="7" rx="1.5"/><rect x="44" y="4" width="2" height="4" rx="1"/></svg>
-  </div>
-
   <header class="hello">
     <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"></button>
     <div class="co"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span id="coName">Compliance Hub</span></div>
@@ -98,6 +93,14 @@ a{color:inherit;text-decoration:none}
 .row span:last-child{color:var(--muted);text-align:right}
 .btn{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:650;background:var(--accent);color:#fff;cursor:pointer}
 .fine{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+@media (min-width:700px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:30px 18px}
+  .ic{width:92px;height:92px;border-radius:26px}.ic svg{width:46px;height:46px}
+  .app .nm{font-size:14.5px}.app .sub{font-size:12.5px}
+  .widget{max-width:620px}
+  .dock-in{max-width:520px;margin:0 auto}
+  .sheet{align-items:center}.sheet-in{max-width:480px;border-radius:26px}
+}
 </style>
 
   <div class="label">Required training</div>
@@ -159,8 +162,6 @@ document.getElementById("fine").textContent = (co ? co + " · " : "") + CONFIG.h
 
 const h = new Date().getHours();
 document.getElementById("greet").textContent = h < 12 ? "Good morning." : h < 17 ? "Good afternoon." : "Good evening.";
-const tick = () => { const d = new Date(); document.getElementById("clock").textContent = d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }).replace(/\s?[AP]M/i, ""); };
-tick(); const clk = setInterval(tick, 30000);
 
 const grid = document.getElementById("grid");
 function drawGrid(){
