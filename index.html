@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compliance Hub</title>
+<style>
+/* VOICE calm, official, friendly; same family as Keep It Calm
+   IDEA a phone home screen: each training is an app
+   PICTURE the icon grid itself, large and tappable
+   COLOUR warm paper ground, deep teal lead, one tone per module
+   TYPE Inter / system sans; LAYOUT one phone column, centered on desktop */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f4f0,#12161b);--card:light-dark(#fff,#1b2128);--ink:light-dark(#1c222b,#eef0f2);
+  --muted:light-dark(#5f6876,#9aa4b1);--line:light-dark(#e3e1db,#2a323b);
+  --accent:light-dark(#1f5f5b,#5fb3ac);--accent-soft:light-dark(#e7f0ef,#1d2e2d);
+  --wall:light-dark(linear-gradient(165deg,#e7f0ef 0%,#f5f4f0 45%,#fbf3e6 100%),linear-gradient(165deg,#132625 0%,#12161b 55%,#221c12 100%));
+  --dock:light-dark(rgba(255,255,255,.72),rgba(27,33,40,.72));
+  --shadow:0 1px 2px rgba(20,24,30,.06),0 10px 30px rgba(20,24,30,.08);
+  --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.phone{position:relative;max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--wall);display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom))}
+@media (min-width:600px){body{display:grid;place-items:center;padding:28px 0}
+  .phone{min-height:860px;border-radius:46px;border:10px solid light-dark(#1c222b,#000);box-shadow:0 30px 80px rgba(20,24,30,.25)}}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:650;padding:4px 6px 0;font-variant-numeric:tabular-nums}
+.status svg{width:46px;height:12px}
+.hello{position:relative;margin:30px 4px 18px}
+.theme{position:absolute;top:-4px;right:0;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+.theme:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.theme svg{width:20px;height:20px}
+.hello .co{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--muted)}
+.mark{width:26px;height:26px;border-radius:8px;background:var(--accent);display:grid;place-items:center;flex:none}
+.mark svg{width:14px;height:14px}
+.hello h1{font-size:clamp(30px,8vw,38px);line-height:1.05;letter-spacing:-.03em;margin:12px 0 6px;text-wrap:balance}
+.hello p{margin:0;color:var(--muted);font-size:15.5px}
+.widget{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:18px;display:flex;gap:16px;align-items:center}
+.widget .ring{width:64px;height:64px;flex:none}
+.widget b{display:block;font-size:16px}
+.widget span{font-size:14px;color:var(--muted)}
+</style>
+
+<div class="phone">
+  <div class="status" aria-hidden="true"><span id="clock">9:41</span>
+    <svg viewBox="0 0 46 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="23" y=".5" width="20" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="25" y="2.5" width="14" height="7" rx="1.5"/><rect x="44" y="4" width="2" height="4" rx="1"/></svg>
+  </div>
+
+  <header class="hello">
+    <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode"></button>
+    <div class="co"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div><span id="coName">Compliance Hub</span></div>
+    <h1 id="greet">Good morning.</h1>
+    <p>Every required training, one tap away.</p>
+  </header>
+
+  <section class="widget" aria-label="Your progress">
+    <svg class="ring" viewBox="0 0 64 64" id="ring"></svg>
+    <div><b id="wTitle">Your trainings</b><span id="wText">Tap an app to start. Finish each one and save your certificate.</span></div>
+  </section>
+
+<style>
+.label{font-size:13px;font-weight:600;color:var(--muted);margin:24px 6px 12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border-radius:20px;padding:4px 0;outline:none}
+.app:focus-visible .ic{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}
+.ic{position:relative;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;box-shadow:0 2px 4px rgba(0,0,0,.08),0 10px 22px rgba(20,24,30,.14);transition:transform .15s}
+.ic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 50%);pointer-events:none}
+.ic svg{width:38px;height:38px}
+.app:active .ic{transform:scale(.92)}
+.app .nm{font-size:13px;font-weight:600;line-height:1.2}
+.app .sub{font-size:11.5px;color:var(--muted);margin-top:-6px}
+.dot{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;border-radius:11px;background:#c8442f;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px;border:2px solid var(--bg)}
+.dot.ok{background:#2f6b3a}
+.ghost .ic{background:transparent;border:2px dashed var(--line);box-shadow:none}
+.ghost .ic::after{display:none}
+.ghost .nm{color:var(--muted)}
+.dock{margin-top:auto;padding-top:26px}
+.dock-in{background:var(--dock);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;padding:12px;display:flex;justify-content:space-around;gap:8px;box-shadow:var(--shadow)}
+.dk{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit;min-width:64px;min-height:44px;padding:4px}
+.dk i{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.dk svg{width:24px;height:24px}
+.sheet{position:fixed;inset:0;background:rgba(10,14,18,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet-in{background:var(--card);width:100%;max-width:430px;border-radius:26px 26px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom));animation:up .28s ease both}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 8px;font-size:22px;letter-spacing:-.02em}
+.sheet p{margin:0 0 10px;color:var(--muted);font-size:15px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-of-type{border-bottom:0}
+.row span:last-child{color:var(--muted);text-align:right}
+.btn{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:650;background:var(--accent);color:#fff;cursor:pointer}
+.fine{font-size:12px;color:var(--muted);text-align:center;margin-top:16px}
+</style>
+
+  <div class="label">Required training</div>
+  <nav class="grid" id="grid"></nav>
+
+  <div class="dock">
+    <div class="dock-in">
+      <button class="dk" type="button" data-sheet="help"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg></i>Help</button>
+      <button class="dk" type="button" data-sheet="report"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></i>Report</button>
+      <button class="dk" type="button" data-sheet="about"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></i>About</button>
+    </div>
+    <div class="fine" id="fine"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-in" id="sheetIn"></div></div>
+
+<script>
+{
+/* =========================================================
+   CONFIG  |  Edit these values for your company.
+   ========================================================= */
+const CONFIG = {
+  companyName: "",                      // blank shows "Compliance Hub"
+  hubTitle: "Compliance Hub",
+  reportContact: "your manager or the Director of Operations",
+  hrContact: "Director of Operations",
+  modules: [
+    { name:"Respect at Work", sub:"Harassment", url:"https://mthorp21.github.io/test-harassment-training/", color:"#1f5f5b", key:"harass",
+      icon:'<path d="M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 2.5-5 5-5s5 2 5 5M12 20c0-3 2.5-5 5-5s5 2 5 5"/>' },
+    { name:"Keep It Calm", sub:"De-escalation", url:"https://mthorp21.github.io/test-deescalation-training/", color:"#2c4a74", key:"calm",
+      icon:'<path d="M3 12h4l3-7 4 14 3-7h4"/>' },
+    { name:"Food & Safety", sub:"Safe food handling", url:"https://mthorp21.github.io/Food-Safety-Training/", color:"#a2582b", key:"food",
+      icon:'<path d="M12 3a6 6 0 0 0-6 6v3h12V9a6 6 0 0 0-6-6zM4 12h16M8 12v5a4 4 0 0 0 8 0v-5"/>' }
+  ]
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = "complianceHub.opened";
+let opened = {};
+try { opened = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+const TKEY = "complianceHub.theme", root = document.documentElement, themeBtn = document.getElementById("themeBtn");
+const isDark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+const paintTheme = () => { const d = isDark(); themeBtn.innerHTML = d ? SUN : MOON; themeBtn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
+try { const t = localStorage.getItem(TKEY); if (t) root.dataset.theme = t; } catch(e) {}
+themeBtn.addEventListener("click", () => {
+  const t = isDark() ? "light" : "dark"; root.dataset.theme = t;
+  try { localStorage.setItem(TKEY, t); } catch(e) {}
+  paintTheme();
+});
+paintTheme();
+
+const co = CONFIG.companyName.trim();
+document.getElementById("coName").textContent = co || CONFIG.hubTitle;
+document.getElementById("fine").textContent = (co ? co + " · " : "") + CONFIG.hubTitle;
+
+const h = new Date().getHours();
+document.getElementById("greet").textContent = h < 12 ? "Good morning." : h < 17 ? "Good afternoon." : "Good evening.";
+const tick = () => { const d = new Date(); document.getElementById("clock").textContent = d.toLocaleTimeString([], { hour:"numeric", minute:"2-digit" }).replace(/\s?[AP]M/i, ""); };
+tick(); const clk = setInterval(tick, 30000);
+
+const grid = document.getElementById("grid");
+function drawGrid(){
+  const apps = CONFIG.modules.map(m => `
+    <a class="app" href="${esc(m.url)}" data-k="${esc(m.key)}" aria-label="${esc(m.name)}, ${esc(m.sub)}">
+      <div class="ic" style="background:${esc(m.color)}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+        <span class="dot ${opened[m.key] ? "ok" : ""}">${opened[m.key] ? "✓" : "1"}</span>
+      </div>
+      <div class="nm">${esc(m.name)}</div><div class="sub">${esc(m.sub)}</div>
+    </a>`).join("");
+  const slots = (3 - CONFIG.modules.length % 3) % 3 || 3;
+  const ghosts = Array.from({ length: slots }, () => `<div class="app ghost" aria-hidden="true"><div class="ic"></div><div class="nm">Coming soon</div></div>`).join("");
+  grid.innerHTML = apps + ghosts;
+  grid.querySelectorAll("a.app").forEach(a => a.addEventListener("click", () => {
+    opened[a.dataset.k] = true;
+    try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e) {}
+  }));
+  drawRing();
+}
+
+function drawRing(){
+  const total = CONFIG.modules.length, done = CONFIG.modules.filter(m => opened[m.key]).length;
+  const r = 26, c = 2 * Math.PI * r, off = c * (1 - done / total);
+  document.getElementById("ring").innerHTML =
+    `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/>
+     <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 32 32)"/>
+     <text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${done}/${total}</text>`;
+  document.getElementById("wTitle").textContent = done === total ? "All trainings opened" : `${total - done} training${total - done === 1 ? "" : "s"} to go`;
+  document.getElementById("wText").textContent = done === total
+    ? "Make sure each one ended with a signed certificate for your manager."
+    : "Tap an app to start. Finish each one and save your certificate.";
+}
+
+const SHEETS = {
+  help: () => `<h2>How this works</h2>
+    <div class="row"><span>Tap an app</span><span>Opens the training</span></div>
+    <div class="row"><span>Finish it</span><span>Pass the check and sign</span></div>
+    <div class="row"><span>Save the certificate</span><span>Give a copy to your manager</span></div>
+    <div class="row"><span>Green check</span><span>Opened on this device</span></div>
+    <p style="margin-top:12px">A green check means you opened a training here. Your signed certificate is the official record.</p>`,
+  report: () => `<h2>Need to report something?</h2>
+    <p>If you see or experience harassment, a threat, or a safety issue, tell ${esc(CONFIG.reportContact)} right away. You will not be punished for reporting in good faith.</p>
+    <div class="row"><span>Emergency or danger</span><span><b>Call 911</b></span></div>
+    <div class="row"><span>Escalation contact</span><span>${esc(CONFIG.hrContact)}</span></div>`,
+  about: () => `<h2>${esc(CONFIG.hubTitle)}</h2>
+    <p>${co ? esc(co) + " requires" : "Required"} trainings for every team member, in one place. New modules show up here as they launch.</p>
+    <div class="row"><span>Modules live</span><span>${CONFIG.modules.length}</span></div>`
+};
+const sheet = document.getElementById("sheet"), sheetIn = document.getElementById("sheetIn");
+const closeSheet = () => sheet.classList.remove("on");
+document.querySelectorAll("[data-sheet]").forEach(b => b.addEventListener("click", () => {
+  sheetIn.innerHTML = SHEETS[b.dataset.sheet]() + `<button class="btn" type="button" id="closeBtn">Close</button>`;
+  sheet.classList.add("on");
+  document.getElementById("closeBtn").addEventListener("click", closeSheet);
+}));
+sheet.addEventListener("click", e => { if (e.target === sheet) closeSheet(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+drawGrid();
+}
+</script>
+</body>
+</html>
