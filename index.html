@@ -14,11 +14,13 @@
   --bg:light-dark(#f5f4f0,#12161b);--card:light-dark(#fff,#1b2128);--ink:light-dark(#1c222b,#eef0f2);
   --muted:light-dark(#5f6876,#9aa4b1);--line:light-dark(#e3e1db,#2a323b);
   --accent:light-dark(#1f5f5b,#5fb3ac);--accent-soft:light-dark(#e7f0ef,#1d2e2d);
-  --wall:light-dark(linear-gradient(165deg,#e7f0ef 0%,#f5f4f0 45%,#fbf3e6 100%),linear-gradient(165deg,#132625 0%,#12161b 55%,#221c12 100%));
+  --w1:light-dark(#e7f0ef,#132625);--w2:light-dark(#f5f4f0,#12161b);--w3:light-dark(#fbf3e6,#221c12);
+  --wall:linear-gradient(165deg,var(--w1) 0%,var(--w2) 50%,var(--w3) 100%);
   --dock:light-dark(rgba(255,255,255,.72),rgba(27,33,40,.72));
   --shadow:0 1px 2px rgba(20,24,30,.06),0 10px 30px rgba(20,24,30,.08);
   --font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html.mode-light{color-scheme:light!important}html.mode-dark{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -77,6 +79,9 @@ body{background:var(--wall);background-attachment:fixed;min-height:100vh}
 .ghost .ic{background:transparent;border:2px dashed var(--line);box-shadow:none}
 .ghost .ic::after{display:none}
 .ghost .nm{color:var(--muted)}
+.ghost .ic{color:var(--muted)}
+.lock{position:absolute;top:-5px;right:-5px;width:24px;height:24px;border-radius:12px;background:var(--card);color:var(--muted);display:grid;place-items:center;border:2px solid var(--bg)}
+.lock svg{width:12px!important;height:12px!important}
 .dock{margin-top:auto;padding-top:26px}
 .dock-in{background:var(--dock);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;padding:12px;display:flex;justify-content:space-around;gap:8px;box-shadow:var(--shadow)}
 .dk{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);background:none;border:0;cursor:pointer;font-family:inherit;min-width:64px;min-height:44px;padding:4px}
@@ -133,8 +138,17 @@ const CONFIG = {
       icon:'<path d="M7 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 2.5-5 5-5s5 2 5 5M12 20c0-3 2.5-5 5-5s5 2 5 5"/>' },
     { name:"Keep It Calm", sub:"De-escalation", url:"https://mthorp21.github.io/test-deescalation-training/", color:"#2c4a74", key:"calm",
       icon:'<path d="M3 12h4l3-7 4 14 3-7h4"/>' },
-    { name:"Food & Safety", sub:"Safe food handling", url:"https://mthorp21.github.io/Food-Safety-Training/", color:"#a2582b", key:"food",
+    { name:"Food & Safety", sub:"Safe & Clean", url:"https://mthorp21.github.io/Food-Safety-Training/", color:"#a2582b", key:"food",
       icon:'<path d="M12 3a6 6 0 0 0-6 6v3h12V9a6 6 0 0 0-6-6zM4 12h16M8 12v5a4 4 0 0 0 8 0v-5"/>' }
+  ],
+  // Coming soon. Move one into modules (with a url, color and key) when it launches.
+  soon: [
+    { name:"Handbook", sub:"Policies & sign off",
+      icon:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zM4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3M8 7h8M8 11h6"/>' },
+    { name:"Responsible Alcohol Service", sub:"IDs & limits",
+      icon:'<path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8.5 21h7M8.6 7h6.8"/>' },
+    { name:"Wage & Labor Basics", sub:"Hours, tips & minors",
+      icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' }
   ]
 };
 
@@ -146,12 +160,15 @@ try { opened = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 const TKEY = "complianceHub.theme", root = document.documentElement, themeBtn = document.getElementById("themeBtn");
-const isDark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+let mode = null;
+const isDark = () => (mode || root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+const applyMode = () => { root.classList.toggle("mode-dark", mode === "dark"); root.classList.toggle("mode-light", mode === "light"); };
 const paintTheme = () => { const d = isDark(); themeBtn.innerHTML = d ? SUN : MOON; themeBtn.setAttribute("aria-label", d ? "Switch to light mode" : "Switch to dark mode"); };
-try { const t = localStorage.getItem(TKEY); if (t) root.dataset.theme = t; } catch(e) {}
+try { const t = localStorage.getItem(TKEY); if (t === "dark" || t === "light") mode = t; } catch(e) {}
+applyMode();
 themeBtn.addEventListener("click", () => {
-  const t = isDark() ? "light" : "dark"; root.dataset.theme = t;
-  try { localStorage.setItem(TKEY, t); } catch(e) {}
+  mode = isDark() ? "light" : "dark"; applyMode();
+  try { localStorage.setItem(TKEY, mode); } catch(e) {}
   paintTheme();
 });
 paintTheme();
@@ -173,8 +190,12 @@ function drawGrid(){
       </div>
       <div class="nm">${esc(m.name)}</div><div class="sub">${esc(m.sub)}</div>
     </a>`).join("");
-  const slots = (3 - CONFIG.modules.length % 3) % 3 || 3;
-  const ghosts = Array.from({ length: slots }, () => `<div class="app ghost" aria-hidden="true"><div class="ic"></div><div class="nm">Coming soon</div></div>`).join("");
+  const ghosts = (CONFIG.soon || []).map(m => `
+    <div class="app ghost" aria-label="${esc(m.name)}, coming soon">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+        <span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div>
+      <div class="nm">${esc(m.name)}</div><div class="sub">Coming soon</div>
+    </div>`).join("");
   grid.innerHTML = apps + ghosts;
   grid.querySelectorAll("a.app").forEach(a => a.addEventListener("click", () => {
     opened[a.dataset.k] = true;
